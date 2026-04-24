@@ -1,5 +1,6 @@
 using System.IO;
 using System.Runtime.InteropServices;
+using Unity.Android.Gradle.Manifest;
 using UnityEngine;
 
 public class MainManager : MonoBehaviour
@@ -27,16 +28,54 @@ public class MainManager : MonoBehaviour
     [System.Serializable]
     class SaveData
     {
-
+        string version;
+        public Color TeamColor;
     }
 
     public void SaveColor()
     {
+        SaveData data = new SaveData();
+        data.TeamColor = TeamColor;
+        string j = JsonUtility.ToJson(data);
+        Debug.Log(j);
 
+        string p = UnityEngine.Application.persistentDataPath; //"C:\\Users\\Administrator\\Desktop";
+        string fileName = "savedData.json";
+        string fullPath = Path.Combine(p, fileName);
+
+        File.WriteAllText(fullPath, j);
+        Debug.Log(fullPath);
+
+        //SaveData data = new SaveData();
+        //data.TeamColor = TeamColor;
+        //string j = JsonUtility.ToJson(data);
+        //Debug.Log(j);
+        //PlayerPrefs.SetString("saveData", j);
+
+        // Color contains 4 difference float values
+        //PlayerPrefs.SetFloat("teamColor.a", TeamColor.a);
+        //PlayerPrefs.SetFloat("teamColor.r", TeamColor.r);
+        //PlayerPrefs.SetFloat("teamColor.g", TeamColor.g);
+        //PlayerPrefs.SetFloat("teamColor.b", TeamColor.b);
     }
 
     public void LoadColor()
     {
+        string p = UnityEngine.Application.persistentDataPath;
+        string fileName = "saveData.json";
+        string fullPath = Path.Combine(p, fileName);
 
+        if (File.Exists(fullPath))
+        {
+            string j = File.ReadAllText(fullPath);
+            Debug.Log(j);
+            SaveData data = JsonUtility.FromJson<SaveData>(j);
+            TeamColor = data.TeamColor;
+        }
+
+        //TeamColor.a = PlayerPrefs.GetFloat("teamColor.a", 1f);
+        //TeamColor.r = PlayerPrefs.GetFloat("teamColor.r", 1f);
+        //TeamColor.g = PlayerPrefs.GetFloat("teamColor.g", 1f);
+        //TeamColor.b = PlayerPrefs.GetFloat("teamColor.b", 1f);
     }
 }
